@@ -1,0 +1,4 @@
+[submodule "LSL-PyOptimizer"]
+	path = LSL-PyOptimizer
+	url = https://github.com/WolfGangS/LSL-PyOptimizer.git
+	branch = master

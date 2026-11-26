@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LSL PyOptimizer Browser</title>
+<meta name="description" content="Optimize Second Life LSL scripts entirely in your browser with LSL PyOptimizer running on Pyodide (Python compiled to WebAssembly).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%233b5bdb'/%3E%3Cpath d='M9 22V10h3v9.5h6V22zM20 10h3v12h-3z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="app.js">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <h1>LSL PyOptimizer <span>Browser Edition</span></h1>
+    <p>Runs entirely in your browser. Your script is never uploaded.</p>
+    <p><a href="http://lsl.blacktulip-virtual.com/lsl-pyoptimizer/">See the original project here, all credit to Sei Lisa</a></p>
+  </div>
+  <div id="status" class="status loading" role="status" aria-live="polite">
+    <span class="dot"></span><span id="status-text">Loading Python runtime…</span>
+  </div>
+</header>
+
+<main>
+  <section class="editors">
+    <div class="pane">
+      <div class="pane-head">
+        <span class="title" id="input-label">Script</span>
+        <span class="meta" id="input-meta"></span>
+        <div class="actions">
+          <button type="button" id="clear-input" class="ghost">Clear</button>
+        </div>
+      </div>
+      <div id="input" class="editor"></div>
+    </div>
+
+    <div class="run">
+      <button type="button" id="optimize" class="primary" disabled>
+        Optimize <kbd>Ctrl</kbd><kbd>Enter</kbd>
+      </button>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span class="title" id="output-label">Result</span>
+        <span class="meta" id="output-meta"></span>
+        <div class="actions">
+          <button type="button" id="copy-output" class="ghost" disabled>Copy</button>
+          <button type="button" id="download-output" class="ghost" disabled>Download</button>
+        </div>
+      </div>
+      <div id="output" class="editor"></div>
+    </div>
+  </section>
+
+  <section id="messages" class="messages" hidden>
+    <h2 id="messages-title">Messages</h2>
+    <pre id="messages-body"></pre>
+  </section>
+
+  <section class="options">
+    <div class="options-head">
+      <h2>Options</h2>
+      <div class="actions">
+        <button type="button" id="reset-options" class="ghost">Reset to defaults</button>
+      </div>
+    </div>
+    <div id="option-groups" class="option-groups"></div>
+    <details class="cmdline">
+      <summary>Equivalent command line</summary>
+      <pre id="cmdline"></pre>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <p>
+    Powered by <a href="https://github.com/Sei-Lisa/LSL-PyOptimizer">LSL PyOptimizer</a>
+    <span id="opt-version"></span> by Sei Lisa, running unmodified on
+    <a href="https://pyodide.org/">Pyodide</a> <span id="pyodide-version"></span>.
+    See the <a href="http://lsl.blacktulip-virtual.com/lsl-pyoptimizer/">offline documentation</a>
+    for details on each option.
+  </p>
+  <p>
+    Free software under the <a href="LICENSE.txt">GNU GPL v3 or later</a>.
+    This program comes with ABSOLUTELY NO WARRANTY.
+    Second Life is a registered trademark of Linden Research, Inc.
+  </p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
