@@ -241,6 +241,31 @@ const output = createEditor($('output'), {
 });
 input.view.contentDOM.setAttribute('aria-labelledby', 'input-label');
 output.view.contentDOM.setAttribute('aria-labelledby', 'output-label');
+
+// Resizing either editor resizes the other to match, and the height is
+// remembered for the next visit.
+const STORE_HEIGHT = 'lslopt-online:editor-height';
+{
+  const boxes = [$('input'), $('output')];
+  const saved = parseInt(storage.get(STORE_HEIGHT), 10);
+  if (saved > 0) for (const b of boxes) b.style.height = saved + 'px';
+
+  let saveTimer;
+  const sync = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const h = target.offsetHeight;
+      for (const other of boxes) {
+        if (other !== target && other.offsetHeight !== h) other.style.height = h + 'px';
+      }
+      // Only persist sizes the user chose by dragging (inline style set).
+      if (target.style.height) {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => storage.set(STORE_HEIGHT, String(h)), 300);
+      }
+    }
+  });
+  for (const b of boxes) sync.observe(b);
+}
 const btn = $('optimize');
 let ready = false;
 let busy = false;
