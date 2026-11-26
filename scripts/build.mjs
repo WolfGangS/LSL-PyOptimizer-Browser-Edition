@@ -4,8 +4,10 @@
 //   - copies the worker, the Python bridge and the Oniguruma regex WASM
 //   - copies the Pyodide core runtime from node_modules (self-hosted, no CDN)
 //   - bundles LSL-PyOptimizer's sources + data files into optimizer-files.json
+//   - generates sw.js, a service worker that caches every asset for repeat visits
 
 import { execFileSync } from 'node:child_process';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import * as esbuild from 'esbuild';
 import path from 'node:path';
@@ -110,6 +112,28 @@ fs.writeFileSync(
   JSON.stringify({ commit, pyodideVersion, files }),
 );
 
+// 5. Service worker with a content-hash manifest of everything it should cache.
+const walk = (dir) =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)],
+  );
+const manifest = {};
+for (const file of walk(out).sort()) {
+  const rel = path.relative(out, file).split(path.sep).join('/');
+  if (rel === '.nojekyll' || rel.endsWith('.map')) continue;
+  manifest[rel] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+}
+const buildVersion = crypto
+  .createHash('sha256')
+  .update(JSON.stringify(manifest))
+  .digest('hex')
+  .slice(0, 16);
+const swSource = fs
+  .readFileSync(path.join(root, 'src', 'sw.js'), 'utf8')
+  .replace('__VERSION__', JSON.stringify(buildVersion))
+  .replace('__MANIFEST__', JSON.stringify(manifest, null, 2));
+fs.writeFileSync(path.join(out, 'sw.js'), swSource);
+
 const size = (dir) =>
   fs.readdirSync(dir, { withFileTypes: true }).reduce(
     (n, e) => n + (e.isDirectory() ? size(path.join(dir, e.name)) : fs.statSync(path.join(dir, e.name)).size),
@@ -118,5 +142,6 @@ const size = (dir) =>
 console.log(
   `Built ${path.relative(root, out)}/ (${(size(out) / 1048576).toFixed(1)} MB) — ` +
     `Pyodide ${pyodideVersion}, LSL-PyOptimizer ${commit ? commit.slice(0, 7) : 'unknown'}, ` +
-    `${Object.keys(files).length} optimizer files`,
+    `${Object.keys(files).length} optimizer files, ` +
+    `service worker ${buildVersion} caching ${Object.keys(manifest).length} assets`,
 );

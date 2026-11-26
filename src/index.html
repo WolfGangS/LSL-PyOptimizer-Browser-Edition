@@ -16,8 +16,13 @@
     <p>Runs entirely in your browser. Your script is never uploaded.</p>
     <p><a href="http://lsl.blacktulip-virtual.com/lsl-pyoptimizer/">See the original project here, all credit to Sei Lisa</a></p>
   </div>
-  <div id="status" class="status loading" role="status" aria-live="polite">
-    <span class="dot"></span><span id="status-text">Loading Python runtime…</span>
+  <div class="top-right">
+    <div id="update" class="update" role="status" hidden>
+      New version available. <button type="button" id="update-reload">Reload</button>
+    </div>
+    <div id="status" class="status loading" role="status" aria-live="polite">
+      <span class="dot"></span><span id="status-text">Loading Python runtime…</span>
+    </div>
   </div>
 </header>
 

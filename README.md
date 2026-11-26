@@ -34,7 +34,13 @@ into the page. If the download fails, the last downloaded copy in `.cache/` is u
 | `src/lsl-language.js` | LSL highlighting: the TextMate grammar run by `vscode-textmate` + Oniguruma (WASM), adapted to a CodeMirror `StreamLanguage` |
 | `src/worker.js` | Loads Pyodide and the optimizer sources into Pyodide's in-memory filesystem |
 | `src/runner.py` | Calls the optimizer's own `main.main(argv)` and captures stdout/stderr |
+| `src/sw.js` | Service worker template: caches every asset so repeat visits load without the network; the build fills in a content-hash manifest |
 | `scripts/build.mjs` | Fetches the grammar, bundles the UI with esbuild, copies the worker and Pyodide core files, and bundles the optimizer's `.py`/`.txt` files into `optimizer-files.json` |
+
+After the first visit, a service worker serves every file (including the Python runtime)
+from Cache Storage, so repeat visits make no network requests. Each build gets a new
+`sw.js`; browsers install it in the background, download only the files whose hash
+changed, and the page offers a reload.
 
 The optimizer is pulled in as the `LSL-PyOptimizer` git submodule; updating it and
 rebuilding is all that's needed to ship a new optimizer version.

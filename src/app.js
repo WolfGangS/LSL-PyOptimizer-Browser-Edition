@@ -262,6 +262,7 @@ worker.onmessage = ({ data }) => {
       (data.commit ? ` (${data.commit.slice(0, 7)})` : '');
     $('pyodide-version').textContent = data.pyodideVersion;
     setStatus('ready', `Ready (loaded in ${((performance.now() - loadStart) / 1000).toFixed(1)} s)`);
+    registerServiceWorker();
   } else if (data.type === 'fatal') {
     setStatus('error', 'Failed to load the Python runtime');
     showMessages('error', 'Could not start the optimizer', data.error);
@@ -275,6 +276,29 @@ worker.onerror = (e) => {
   setStatus('error', 'Worker error');
   showMessages('error', 'Could not start the optimizer', e.message || String(e));
 };
+
+// --- Offline cache --------------------------------------------------------
+// sw.js keeps every asset in Cache Storage so repeat visits skip the network.
+// It's registered only once the runtime has loaded, so on a first visit its
+// install step revalidates files already in the HTTP cache instead of
+// competing with the page for bandwidth.
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  const sw = navigator.serviceWorker;
+  // A controller change while one was already in charge means a new
+  // deploy finished installing in the background.
+  let hadController = !!sw.controller;
+  sw.addEventListener('controllerchange', () => {
+    if (hadController) $('update').hidden = false;
+    hadController = true;
+  });
+  sw.register('sw.js', { updateViaCache: 'none' }).catch((err) => {
+    console.warn('Service worker registration failed:', err);
+  });
+}
+
+$('update-reload').addEventListener('click', () => location.reload());
 
 function optimize() {
   if (!ready || busy) return;

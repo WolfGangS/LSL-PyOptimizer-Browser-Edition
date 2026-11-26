@@ -117,6 +117,24 @@ h1, h2 { margin: 0; }
 .brand h1 span { color: var(--accent); font-weight: 600; }
 .brand p { margin: 0; color: var(--muted); font-size: 0.9rem; }
 
+.top-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.update {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px 4px 12px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  font-size: 0.85rem;
+}
+.update[hidden] { display: none; }
+.update button { padding: 2px 10px; border-color: var(--accent); }
+
 .status {
   display: inline-flex;
   align-items: center;
